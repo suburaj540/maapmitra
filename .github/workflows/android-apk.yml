@@ -35,7 +35,7 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
-            - name: Install Android SDK tools
+      - name: Install Android SDK tools
         run: |
           sdkmanager --version
           sdkmanager --install "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1" "cmake;3.30.5"
