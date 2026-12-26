@@ -18,7 +18,7 @@ jobs:
           node-version: '24'
           cache: npm
       - name: Verify release source
-        run: node scripts/verify-release.mjs 1.2.2 5
+        run: node scripts/verify-release.mjs 1.2.3 6
       - name: Setup Java
         uses: actions/setup-java@v5
         with:
@@ -41,7 +41,7 @@ jobs:
       - name: Generate Android project
         run: npx expo prebuild --platform android --clean --no-install
       - name: Verify generated Android resources
-        run: node scripts/verify-release.mjs 1.2.2 5 --native
+        run: node scripts/verify-release.mjs 1.2.3 6 --native
       - name: Build Android APK
         working-directory: android
         run: ./gradlew --no-daemon :app:assembleRelease
@@ -56,13 +56,13 @@ jobs:
           fi
           aapt2="$ANDROID_HOME/build-tools/37.0.0/aapt2"
           "$aapt2" dump badging "${apks[0]}" > apk-badging.txt
-          grep -F "package: name='com.maapmitra.converter'" apk-badging.txt | grep -F "versionCode='5'" | grep -F "versionName='1.2.2'"
+          grep -F "package: name='com.maapmitra.converter'" apk-badging.txt | grep -F "versionCode='6'" | grep -F "versionName='1.2.3'"
           mkdir -p release-output
-          filename="MaapMitra-v1.2.2-run${GITHUB_RUN_NUMBER}.apk"
+          filename="MaapMitra-v1.2.3-run${GITHUB_RUN_NUMBER}.apk"
           cp "${apks[0]}" "release-output/$filename"
           {
-            echo "Version: 1.2.2"
-            echo "Android version code: 5"
+            echo "Version: 1.2.3"
+            echo "Android version code: 6"
             echo "Git commit: $GITHUB_SHA"
             echo "Workflow run: $GITHUB_RUN_NUMBER"
             cd release-output
@@ -71,6 +71,6 @@ jobs:
       - name: Upload verified APK
         uses: actions/upload-artifact@v6
         with:
-          name: MaapMitra-v1.2.2-run${{ github.run_number }}
+          name: MaapMitra-v1.2.3-run${{ github.run_number }}
           path: release-output/
           if-no-files-found: error
