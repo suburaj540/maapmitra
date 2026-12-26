@@ -1,67 +1,76 @@
 name: Build Android test APK
-
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-
 permissions:
   contents: read
-
 jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-
     env:
       CI: '1'
-
     steps:
       - name: Checkout source code
         uses: actions/checkout@v5
-
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
           node-version: '24'
           cache: npm
-
+      - name: Verify release source
+        run: node scripts/verify-release.mjs 1.2.2 5
       - name: Setup Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
-
       - name: Install Android SDK tools
         run: |
           sdkmanager --version
           sdkmanager --install "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1" "cmake;3.30.5"
-
       - name: Install dependencies
         run: npm ci
-
       - name: Run application tests
         run: npm test
-
       - name: Validate TypeScript
         run: npm run typecheck
-
       - name: Check code quality
         run: npm run lint
-
       - name: Generate Android project
-        run: npx expo prebuild --platform android --no-install
-
+        run: npx expo prebuild --platform android --clean --no-install
+      - name: Verify generated Android resources
+        run: node scripts/verify-release.mjs 1.2.2 5 --native
       - name: Build Android APK
         working-directory: android
         run: ./gradlew --no-daemon :app:assembleRelease
-
-      - name: Upload APK
+      - name: Verify final APK version
+        shell: bash
+        run: |
+          shopt -s nullglob
+          apks=(android/app/build/outputs/apk/release/*.apk)
+          if [[ ${#apks[@]} -ne 1 ]]; then
+            echo "Expected exactly one release APK, found ${#apks[@]}"
+            exit 1
+          fi
+          aapt2="$ANDROID_HOME/build-tools/37.0.0/aapt2"
+          "$aapt2" dump badging "${apks[0]}" > apk-badging.txt
+          grep -F "package: name='com.maapmitra.converter'" apk-badging.txt | grep -F "versionCode='5'" | grep -F "versionName='1.2.2'"
+          mkdir -p release-output
+          filename="MaapMitra-v1.2.2-run${GITHUB_RUN_NUMBER}.apk"
+          cp "${apks[0]}" "release-output/$filename"
+          {
+            echo "Version: 1.2.2"
+            echo "Android version code: 5"
+            echo "Git commit: $GITHUB_SHA"
+            echo "Workflow run: $GITHUB_RUN_NUMBER"
+            cd release-output
+            sha256sum "$filename"
+          } > release-output/build-info.txt
+      - name: Upload verified APK
         uses: actions/upload-artifact@v6
         with:
-          name: MaapMitra-Android-APK
-          path: android/app/build/outputs/apk/release/*.apk
+          name: MaapMitra-v1.2.2-run${{ github.run_number }}
+          path: release-output/
           if-no-files-found: error
