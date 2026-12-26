@@ -17,26 +17,40 @@ jobs:
       CI: '1'
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout source code
+        uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
         with:
           node-version: '24'
           cache: npm
 
-      - uses: actions/setup-java@v4
+      - name: Setup Java
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - run: npm ci
-      - run: npm test
-      - run: npm run typecheck
-      - run: npm run lint
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
 
       - name: Install Android SDK tools
         run: |
-          sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;27.1.12297006"
+          sdkmanager --version
+          sdkmanager --install "platforms;android-37" "build-tools;37.0.0" "ndk;27.1.12297006"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run application tests
+        run: npm test
+
+      - name: Validate TypeScript
+        run: npm run typecheck
+
+      - name: Check code quality
+        run: npm run lint
 
       - name: Generate Android project
         run: npx expo prebuild --platform android --no-install
@@ -46,7 +60,7 @@ jobs:
         run: ./gradlew --no-daemon :app:assembleRelease
 
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: MaapMitra-Android-APK
           path: android/app/build/outputs/apk/release/*.apk
