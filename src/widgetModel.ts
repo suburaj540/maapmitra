@@ -11,11 +11,12 @@ export type WidgetSnapshot = {
   url:string;
 };
 
-export const FAVORITES_KEY='maapmitra.favourites.v1';
+export const LEGACY_FAVORITES_KEY='maapmitra.favourites.v1';
+export const FAVORITES_KEY='maapmitra.favourites.v2';
 export const FAVORITE_KINDS:FavoriteKind[]=['currency','unit','fuel'];
 export const DEFAULT_FAVORITES:Favorites={
-  currency:{categoryId:'currency',from:'INR',to:'USD',amount:'200'},
-  unit:{categoryId:'length',from:'cm',to:'in',amount:'140'},
+  currency:{categoryId:'currency',from:'INR',to:'USD',amount:'100'},
+  unit:{categoryId:'length',from:'cm',to:'in',amount:'100'},
   fuel:{categoryId:'fuel',from:'kml',to:'mpgUS',amount:'15'}
 };
 export function favoriteKindForCategory(categoryId:string):FavoriteKind {
@@ -37,10 +38,30 @@ export function readFavorites(value:unknown):Favorites {
     fuel:isValidFavorite(stored.fuel,'fuel')?stored.fuel:{...DEFAULT_FAVORITES.fuel},
   };
 }
+// One-time upgrade of the two exact v1.2 starter presets. Other saved pairs
+// and amounts remain intact; later v2 saves may use 200 or 140 without reset.
+export function migrateLegacyFavorites(value:unknown):Favorites {
+  const favorites=readFavorites(value);
+  if(favorites.currency.categoryId==='currency'&&favorites.currency.from==='INR'&&favorites.currency.to==='USD'&&favorites.currency.amount==='200') {
+    favorites.currency={...DEFAULT_FAVORITES.currency};
+  }
+  if(favorites.unit.categoryId==='length'&&favorites.unit.from==='cm'&&favorites.unit.to==='in'&&favorites.unit.amount==='140') {
+    favorites.unit={...DEFAULT_FAVORITES.unit};
+  }
+  return favorites;
+}
 export function parseWidgetUrl(url:string|null|undefined):FavoriteKind|null {
   const match=url?.match(/^maapmitra:\/\/widget\/(currency|unit|fuel)(?:[?#].*)?$/);
   return match ? match[1] as FavoriteKind:null;
 }
+// Compact cards use at most two fractional digits for ordinary measurements.
+// Tiny non-zero values retain the conversion engine's adaptive precision.
+export function formatWidgetNumber(value:number, currencyOrFuel=false):string {
+  const magnitude=Math.abs(value);
+  if(currencyOrFuel||!Number.isFinite(value)||magnitude<0.01||magnitude>=1e18)return formatNumber(value,currencyOrFuel);
+  return new Intl.NumberFormat('en-IN',{maximumFractionDigits:2}).format(value);
+}
+
 export function makeWidgetSnapshot(kind:FavoriteKind,favorite:Favorite,rates:Rates|null):WidgetSnapshot {
   const safe=isValidFavorite(favorite,kind)?favorite:DEFAULT_FAVORITES[kind];
   const category=CATEGORIES.find(c=>c.id===safe.categoryId)!;
@@ -57,8 +78,8 @@ export function makeWidgetSnapshot(kind:FavoriteKind,favorite:Favorite,rates:Rat
   return {
     title:currency?'Currency':fuel?'Fuel economy':category.label,
     fromText:formatNumber(amount)+' '+sourceUnit,
-    toText:resultOk?formatNumber(result,currency||fuel)+' '+targetUnit:'— '+targetUnit,
-    note:currency?(resultOk&&date?'Saved rate · '+date:'Open app to fetch rates'):'Offline conversion',
+    toText:resultOk?formatWidgetNumber(result,currency||fuel)+' '+targetUnit:'— '+targetUnit,
+    note:currency?(resultOk&&date?'Saved · '+date:'Open app for rates'):'Offline conversion',
     url:'maapmitra://widget/'+kind
   };
 }

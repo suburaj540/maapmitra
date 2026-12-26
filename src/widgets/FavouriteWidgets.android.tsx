@@ -1,22 +1,20 @@
 import { Column, Text } from '@expo/ui/jetpack-compose';
 import { background, cornerRadius, fillMaxSize, openURL, paddingAll } from '@expo/ui/jetpack-compose/modifiers';
-import { createWidget, type WidgetEnvironment } from 'expo-widgets';
+import { createWidget } from 'expo-widgets';
 import { DEFAULT_FAVORITES, makeWidgetSnapshot, type Favorites, type WidgetSnapshot } from '../widgetModel';
 import type { Rates } from '../conversions';
 
-const FavouriteView=(props:WidgetSnapshot,env:WidgetEnvironment)=>{
+const FavouriteView=(props:WidgetSnapshot)=>{
   'widget';
-  const dark=env.colorScheme==='dark';
-  const bg=dark?'#1B2B29':'#EAF5EF';
-  const ink=dark?'#EAF7F2':'#102B2B';
-  const sub=dark?'#B0C9C0':'#516762';
-  const accent=dark?'#83E4CC':'#00584F';
-  return <Column verticalArrangement="center" modifiers={[fillMaxSize(),background(bg),cornerRadius(16),paddingAll(12),openURL(props.url)]}>
-    <Text color={sub} style={{fontSize:11,fontWeight:'600'}} maxLines={1} overflow="ellipsis">MaapMitra · {props.title}</Text>
-    <Text color={ink} style={{fontSize:15,fontWeight:'600'}} maxLines={1} overflow="ellipsis">{props.fromText} →</Text>
-    <Text color={accent} style={{fontSize:25,fontWeight:'800'}} maxLines={1} overflow="ellipsis">{props.toText}</Text>
-    <Text color={sub} style={{fontSize:10}} maxLines={2} overflow="ellipsis">{props.note}</Text>
-    <Text color={accent} style={{fontSize:10,fontWeight:'600'}} maxLines={1}>Tap to edit</Text>
+  // The home-screen card deliberately stays light, even in device dark mode.
+  // The app's independent System / Light / Dark setting is unchanged.
+  const resultSize=props.toText.length>15?14:props.toText.length>11?17:23;
+  return <Column verticalArrangement="center" modifiers={[fillMaxSize(),background('#E7F7F0'),cornerRadius(18),paddingAll(10),openURL(props.url)]}>
+    <Text color="#00584F" style={{fontSize:11,fontWeight:'700'}} maxLines={1} overflow="ellipsis">MaapMitra</Text>
+    <Text color="#193D35" style={{fontSize:13,fontWeight:'500'}} maxLines={1} overflow="ellipsis">{props.fromText} →</Text>
+    <Text color="#00584F" style={{fontSize:resultSize,fontWeight:'800'}} maxLines={1} overflow="ellipsis">{props.toText}</Text>
+    <Text color="#41635A" style={{fontSize:10}} maxLines={2} overflow="ellipsis">{props.note}</Text>
+    <Text color="#00584F" style={{fontSize:10,fontWeight:'600'}} maxLines={1}>Tap to edit</Text>
   </Column>;
 };
 

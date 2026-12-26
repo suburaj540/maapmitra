@@ -1,3 +1,4 @@
+import appConfig from './app.json';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, FlatList, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Keyboard, useColorScheme, useWindowDimensions } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
@@ -6,7 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Clipboard from 'expo-clipboard';
 import { CATEGORIES, convertCurrency, convertFuel, convertUnit, feetAndInches, formatNumber, parseAmount, rateDate, type Rates, type Unit } from './src/conversions';
 import { CACHE_KEY, FRESH_MS, fetchRates, validateSnapshot } from './src/rates';
-import { DEFAULT_FAVORITES, FAVORITES_KEY, favoriteKindForCategory, isValidFavorite, makeWidgetSnapshot, parseWidgetUrl, readFavorites, type Favorite, type FavoriteKind, type Favorites } from './src/widgetModel';
+import { DEFAULT_FAVORITES, FAVORITES_KEY, LEGACY_FAVORITES_KEY, migrateLegacyFavorites, favoriteKindForCategory, isValidFavorite, makeWidgetSnapshot, parseWidgetUrl, readFavorites, type Favorite, type FavoriteKind, type Favorites } from './src/widgetModel';
 import { publishFavouriteWidgets } from './src/widgets/FavouriteWidgets';
 
 const lightColors={bg:'#F3F6F3',ink:'#102B2B',sub:'#516762',accent:'#007D70',accentText:'#00584F',action:'#00584F',actionInk:'#FFFFFF',line:'#DDE6DF',surface:'#FFFFFF',pale:'#DDF3EB',warning:'#9C5A14',field:'#F3F6F3',highlight:'#EAF5EF',target:'#F9FCFA',targetBorder:'#D2E7D9',chip:'#EAF0EB',placeholder:'#657D73',toast:'#102B2B',toastInk:'#FFFFFF'};
@@ -97,7 +98,16 @@ function Converter(){
     void Linking.getInitialURL().then(handleUrl).catch(()=>{});
     (async()=>{
       let prefs=DEFAULT_FAVORITES;
-      try{const raw=await AsyncStorage.getItem(FAVORITES_KEY);if(raw)prefs=readFavorites(JSON.parse(raw));}catch{/* use safe defaults */}
+      try{
+        const raw=await AsyncStorage.getItem(FAVORITES_KEY);
+        if(raw!==null)prefs=readFavorites(JSON.parse(raw));
+        else{
+          const legacy=await AsyncStorage.getItem(LEGACY_FAVORITES_KEY);
+          if(legacy!==null)prefs=migrateLegacyFavorites(JSON.parse(legacy));
+          // Persist the new schema once; never migrate a new user's saved values.
+          try{await AsyncStorage.setItem(FAVORITES_KEY,JSON.stringify(prefs));}catch{/* retry on the next launch */}
+        }
+      }catch{/* use safe defaults */}
       if(!live)return;
       favoritesRef.current=prefs;setFavorites(prefs);favoritesReadyRef.current=true;setFavoritesReady(true);
       const pending=pendingWidgetKind.current;pendingWidgetKind.current=null;if(pending)openFavorite(pending);
@@ -157,7 +167,7 @@ function Converter(){
     <ScrollView style={s.page} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       <View style={s.header}>
         <View style={s.brandMark}><Text style={s.markText}>⇄</Text></View>
-        <View style={s.brandCopy}><Text style={s.title}>MaapMitra</Text><Text style={s.subtitle}>मापमित्र · Everyday conversions</Text></View>
+        <View style={s.brandCopy}><Text style={s.title}>MaapMitra</Text><Text style={s.subtitle}>मापमित्र · v{appConfig.expo.version}</Text></View>
         <Pressable accessibilityRole="button" accessibilityLabel={`Theme: ${theme}. Change theme`} onPress={()=>{Keyboard.dismiss();setThemeOpen(true);}} style={s.themeButton}><Text style={s.themeIcon}>{dark?'☾':'☀'}</Text><Text style={s.themeText}>{theme==='system'?'System':theme==='dark'?'Dark':'Light'}</Text></Pressable>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.categories}>

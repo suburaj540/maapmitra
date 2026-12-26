@@ -2,14 +2,14 @@
   "expo": {
     "name": "MaapMitra",
     "slug": "maapmitra",
-    "version": "1.2.0",
+    "version": "1.2.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.maapmitra.converter",
-      "buildNumber": "3"
+      "buildNumber": "5"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +19,7 @@
       },
       "predictiveBackGestureEnabled": true,
       "package": "com.maapmitra.converter",
-      "versionCode": 3
+      "versionCode": 5
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -43,11 +43,11 @@
               },
               "android": {
                 "initialLayout": "src/widgets/FavouriteWidgets.android.tsx",
-                "minWidth": 220,
-                "minHeight": 118,
-                "targetCellWidth": 4,
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 2,
                 "targetCellHeight": 2,
-                "resizeMode": "both"
+                "resizeMode": "horizontal"
               }
             },
             {
@@ -63,11 +63,11 @@
               },
               "android": {
                 "initialLayout": "src/widgets/FavouriteWidgets.android.tsx",
-                "minWidth": 220,
-                "minHeight": 118,
-                "targetCellWidth": 4,
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 2,
                 "targetCellHeight": 2,
-                "resizeMode": "both"
+                "resizeMode": "horizontal"
               }
             },
             {
@@ -83,16 +83,17 @@
               },
               "android": {
                 "initialLayout": "src/widgets/FavouriteWidgets.android.tsx",
-                "minWidth": 220,
-                "minHeight": 118,
-                "targetCellWidth": 4,
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 2,
                 "targetCellHeight": 2,
-                "resizeMode": "both"
+                "resizeMode": "horizontal"
               }
             }
           ]
         }
-      ]
+      ],
+      "./widget-previews.js"
     ],
     "scheme": "maapmitra"
   }

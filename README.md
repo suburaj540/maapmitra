@@ -1,86 +1,57 @@
-# MaapMitra (मापमित्र) · v1.2.0
+# MaapMitra (मापमित्र)
 
-Your measurement companion. One Expo / React Native / TypeScript project for Android and iOS, built for everyday Indian use.
+Everyday conversions, made simpler.
 
-**First-time GitHub user?** Start with [GITHUB_QUICKSTART.md](GITHUB_QUICKSTART.md). It gives the browser-only, click-by-click MacBook-to-APK process. No programming terminal is needed for the Android test APK.
+## Why I built MaapMitra
 
-## What is included
+I wanted a simpler way to handle the small conversions we come across every day. Whether it's checking how much something costs in another currency, converting someone's height from centimetres to feet, understanding a property's area or comparing a vehicle's mileage, we often end up opening a browser for something that should take just a few seconds.
 
-- 161 provider-listed fiat currencies, including INR, USD, GBP, AUD, TRY (Turkish lira), AED and EUR. INR is the default; any supported pair is selectable. Cross-currency rates use INR-based reference rates.
-- Ten offline categories: length, fuel economy, weight, temperature, area, volume, speed, Indian/international numbers (lakh/crore/million/billion), time and data storage. Fuel efficiency supports km/L, US MPG, Imperial MPG and L/100 km. Positive input is required for reciprocal fuel conversions.
-- Instant primary and additional results, search, swap, clear, copy. Feet also display feet and inches; US/UK gallons and decimal/binary data units are distinct.
-- System, Light and Dark modes, saved on device. Widgets follow the operating system's colour scheme.
-- Three native home-screen widgets (Currency, Measurements, Fuel), each with a separate saved favourite consisting of the entered amount, unit/currency pair and category. Tap Save beside the favourite card to update the relevant widget. Tap the saved card or home-screen widget to edit the exact conversion. Add widgets from your phone's widget gallery. More than one copy of a type shares its saved favourite.
-- No sign-in, database, ads or API key. Only currency rates require networking. Favourite selections, preference and latest successful rate snapshot are stored on device.
+That's the idea behind MaapMitra. The name comes from *maap* (measurement) and *mitra* (friend). I wanted to build a measurement companion that feels familiar to someone in India, while still being useful anywhere in the world.
 
-## Currency data
+## What you can convert
 
-Uses Frankfurter v2 (https://frankfurter.dev/) via `https://api.frankfurter.dev/v2/rates?base=INR`. The API is free and does not require a key. The app refreshes on launch/foreground if rates are due, periodically while active, and via the Refresh button. The response rate dates are shown, and the last successfully fetched snapshot is used if the network fails. The actual rates supported at any moment depend on provider coverage: unavailable ones display a dash. These are reference rates rather than tick-by-tick quotes or the exact amounts a bank/card provider will settle. Weekends, market closures and source calendars can affect rate dates.
+| Category | Examples |
+| --- | --- |
+| Currency | INR, USD, GBP, EUR, AUD, AED, TRY and many more |
+| Length | Centimetres, metres, inches, feet, kilometres and miles |
+| Fuel economy | km/L, US MPG, UK MPG and L/100 km |
+| Weight | Kilograms, grams, pounds, ounces, tonnes and quintals |
+| Temperature | Celsius, Fahrenheit and Kelvin |
+| Area | Square feet, square metres, square yards, acres and hectares |
+| Volume | Litres, millilitres, cups and US/UK gallons |
+| Speed | km/h, mph, m/s and knots |
+| Numbers | Lakhs, crores, millions and billions |
+| Time | Seconds, minutes, hours, days and weeks |
+| Data | KB, MB, GB, TB and binary storage units |
 
-The currency widget displays the last successful reference rate, with its date, for the saved conversion. It updates when the app obtains new rates or the favourite changes; it does not independently poll in the background. The operating system controls widget refresh scheduling. It shows **Open app to fetch rates** until a usable rate exists. Measurements and fuel widgets use only offline calculations.
+Enter an amount, select the units you need and see the result immediately. Other relevant conversions appear alongside the selected result. You can swap the units, search for a currency or unit, and copy the result without typing it again.
 
-## Native build and installation
+I've kept INR and familiar Indian measurement conventions at the centre of the experience, including lakh and crore. The app also supports light mode, dark mode and the phone's system appearance.
 
-### Android testing: easiest path
+## Currency rates and offline use
 
-Use the included GitHub workflow and [GITHUB_QUICKSTART.md](GITHUB_QUICKSTART.md). The workflow checks logic, types and lint, generates native Android files from the Expo config and compiles a standalone release-mode APK with test signing. It includes all three app widgets. The remote workflow is not yet run or verified. Review its real build log if there is a failure.
+Currency conversion uses [Frankfurter](https://frankfurter.dev/), with a catalogue of 161 currencies. The app displays the available reference rate and its date, and retains the most recent successful rate snapshot for offline use. Some currencies may not have an available rate.
 
-The test APK is not a Play Store release. Test signing is not production signing. Android may require uninstalling a test build before installing a differently signed release with the same package ID (which also clears its saved data).
+These are reference exchange rates, not guaranteed bank, card or money-transfer rates. They update when the provider publishes new data, rather than every second.
 
-### iOS and signed store builds (later)
+All non-currency conversions work without an internet connection.
 
-An iPhone cannot install an Android APK. For native iOS distribution, use Expo Application Services (EAS); alternatively build using Xcode on a compatible MacBook. TestFlight / App Store distribution requires enrollment in the Apple Developer Program at https://developer.apple.com/programs/. EAS can run the macOS build in the cloud, and the Expo config generates the WidgetKit extension and app-group configuration. The signed iOS build, entitlements and actual widgets still need physical-device testing.
+## Home-screen widgets
 
-For developers, install Node.js 24, extract and open the project folder, then:
-```sh
-npm ci
-npx eas-cli@latest login
-npx eas-cli@latest build:configure
-```
-Review the generated EAS project configuration and preserve the included preview and production profiles. Before the first signed release, choose permanent unique package and bundle identifiers in app.json in place of provisional `com.maapmitra.converter`; review the associated widget-extension and app-group IDs. Confirm name availability before public store release.
+One of the reasons I wanted to make this an app rather than another conversion website was the ability to see useful information directly on the home screen.
 
-```sh
-# Signed Android APK for internal testing
-npx eas-cli@latest build --platform android --profile preview
-# Signed Android AAB for Google Play
-npx eas-cli@latest build --platform android --profile production
-# Signed iOS build for TestFlight/App Store Connect
-npx eas-cli@latest build --platform ios --profile production
-# After that build finishes, upload to App Store Connect
-npx eas-cli@latest submit --platform ios --profile production --latest
-```
+MaapMitra provides separate widgets for currency, measurements and fuel economy. Save a favourite conversion in the app and the corresponding widget will display it. Tapping the widget takes you back to that conversion so you can change the amount or units.
 
-Follow the account/credential prompts. For iOS, verify the extension signing and capabilities. Test with TestFlight before public submission. Store approval is not guaranteed.
+The currency widget shows the last saved rate and date when available, and refreshes when the app obtains new rates. Measurement and fuel widgets work offline. No separate background currency feed is required.
 
-### Optional local development
-- Install Node.js 24 and `npm ci`. Run `npm run web` to preview the main app in the browser or `npm run build:web` to export it. Web cannot install the native home widgets.
-- For the full app/widget experience, use a native development build, not Expo Go. `npm run android` (Android Studio, SDK, emulator/phone) or `npm run ios` (compatible Xcode on macOS) generates and launches the corresponding native project. Use Expo tooling for SDK 58.
-- The android/ and ios/ folders are generated, not included in the ZIP. Native behaviour is configured in app.json and the expo-widgets config plugin.
+The app does not require an account or an API key. Favourite conversions, appearance preferences and the saved rate snapshot are stored locally on the device.
 
-## Project map
+## Platform and technology
 
-| File | Role |
-|---|---|
-| App.tsx | Main screen, UI, states, favourite persistence, deep links |
-| src/conversions.ts | Offline units, numerical calculations and formatting |
-| src/currencyCatalog.ts | Supported currency catalogue |
-| src/rates.ts | Provider fetch, validation and cache |
-| src/widgetModel.ts | Favourite validation, widget snapshot and deep links |
-| src/widgets/FavouriteWidgets.android.tsx | Android widget layouts (Jetpack Glance/Expo UI) |
-| src/widgets/FavouriteWidgets.ios.tsx | iOS widget layouts (SwiftUI/WidgetKit) |
-| src/widgets/FavouriteWidgets.tsx | Web no-op |
-| app.json | App name, package IDs, scheme, widget config |
-| .github/workflows/android-apk.yml | GitHub Actions APK automation |
-| eas.json | EAS build profiles |
-| docs/TEST_REPORT.md | Test status and known limits |
-| tests/ | Conversion, cache and widget model unit tests |
+MaapMitra is built with React Native, Expo and TypeScript, using a shared conversion engine and native home-screen widgets for Android and iOS.
 
-## Development checks
-```sh
-npm ci
-npm test
-npm run typecheck
-npm run lint
-npx expo export --platform all
-```
-Native build and on-device tests are separate from JavaScript checks. Verify the widget gallery, saved values, resizing, appearance, and tap-to-edit routing on Android and iOS before publishing.
+Android is currently the primary testing platform. The iOS implementation is prepared for a future signed build and device testing.
+
+## About
+
+A personal project by **Shubham Raj**, built with the goal of making everyday conversions a little easier.

@@ -1,6 +1,6 @@
 {
   "name": "maapmitra",
-  "version": "1.2.0",
+  "version": "1.2.2",
   "main": "index.ts",
   "dependencies": {
     "@expo/ui": "~58.2.1",

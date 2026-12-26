@@ -5,8 +5,8 @@ export type Category = { id: string; label: string; icon: string; defaultUnit: s
 const u = (id: string, label: string, symbol: string, factor: number, offset?: number, reciprocal?: boolean): Unit => ({ id, label, symbol, factor, offset, reciprocal });
 export const CURRENCIES: Unit[] = CURRENCY_CATALOG.map(([id,label,symbol])=>u(id,label,symbol,1));
 export const CATEGORIES: Category[] = [
-  { id:'currency',label:'Currency',icon:'₹',defaultUnit:'INR',example:'200',units:CURRENCIES },
-  { id:'length',label:'Length',icon:'↔',defaultUnit:'cm',example:'140',units:[u('cm','Centimetres','cm',.01),u('m','Metres','m',1),u('in','Inches','in',.0254),u('ft','Feet','ft',.3048),u('mm','Millimetres','mm',.001),u('km','Kilometres','km',1000),u('yd','Yards','yd',.9144),u('mi','Miles','mi',1609.344)] },
+  { id:'currency',label:'Currency',icon:'₹',defaultUnit:'INR',example:'100',units:CURRENCIES },
+  { id:'length',label:'Length',icon:'↔',defaultUnit:'cm',example:'100',units:[u('cm','Centimetres','cm',.01),u('m','Metres','m',1),u('in','Inches','in',.0254),u('ft','Feet','ft',.3048),u('mm','Millimetres','mm',.001),u('km','Kilometres','km',1000),u('yd','Yards','yd',.9144),u('mi','Miles','mi',1609.344)] },
   { id:'fuel',label:'Fuel Economy',icon:'⛽',defaultUnit:'kml',example:'15',units:[
     u('kml','Kilometres per litre','km/L',1),
     u('mpgUS','Miles per US gallon','MPG US',1.609344/3.785411784),

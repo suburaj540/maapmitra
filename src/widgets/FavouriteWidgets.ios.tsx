@@ -6,18 +6,14 @@ import type { Rates } from '../conversions';
 
 const FavouriteView=(props:WidgetSnapshot,env:WidgetEnvironment)=>{
   'widget';
-  const dark=env.colorScheme==='dark';
-  const bg=dark?'#1B2B29':'#EAF5EF';
-  const ink=dark?'#EAF7F2':'#102B2B';
-  const sub=dark?'#B0C9C0':'#516762';
-  const accent=dark?'#83E4CC':'#00584F';
   const small=env.widgetFamily==='systemSmall';
-  return <VStack alignment="leading" spacing={4} modifiers={[containerBackground(bg,'widget'),widgetURL(props.url)]}>
-    <Text modifiers={[font({size:11,weight:'semibold'}),foregroundStyle(sub),lineLimit(1)]}>MaapMitra</Text>
-    <Text modifiers={[font({size:small?13:15,weight:'medium'}),foregroundStyle(ink),lineLimit(1)]}>{props.fromText} →</Text>
-    <Text modifiers={[font({size:small?21:26,weight:'bold',design:'rounded'}),foregroundStyle(accent),lineLimit(1)]}>{props.toText}</Text>
-    <Text modifiers={[font({size:10}),foregroundStyle(sub),lineLimit(2)]}>{props.note}</Text>
-    <Text modifiers={[font({size:10,weight:'semibold'}),foregroundStyle(accent),lineLimit(1)]}>Tap to edit</Text>
+  const resultSize=props.toText.length>15?14:props.toText.length>11?17:small?23:27;
+  return <VStack alignment="leading" spacing={3} modifiers={[containerBackground('#E7F7F0','widget'),widgetURL(props.url)]}>
+    <Text modifiers={[font({size:11,weight:'bold'}),foregroundStyle('#00584F'),lineLimit(1)]}>MaapMitra</Text>
+    <Text modifiers={[font({size:small?13:15,weight:'medium'}),foregroundStyle('#193D35'),lineLimit(1)]}>{props.fromText} →</Text>
+    <Text modifiers={[font({size:resultSize,weight:'bold',design:'rounded'}),foregroundStyle('#00584F'),lineLimit(1)]}>{props.toText}</Text>
+    <Text modifiers={[font({size:10}),foregroundStyle('#41635A'),lineLimit(2)]}>{props.note}</Text>
+    <Text modifiers={[font({size:10,weight:'semibold'}),foregroundStyle('#00584F'),lineLimit(1)]}>Tap to edit</Text>
   </VStack>;
 };
 
