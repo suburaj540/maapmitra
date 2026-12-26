@@ -1,0 +1,99 @@
+{
+  "expo": {
+    "name": "MaapMitra",
+    "slug": "maapmitra",
+    "version": "1.2.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.maapmitra.converter",
+      "buildNumber": "3"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#00584F",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": true,
+      "package": "com.maapmitra.converter",
+      "versionCode": 3
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "CurrencyFavourite",
+              "displayName": "MaapMitra Currency",
+              "description": "Your favourite currency conversion and saved rate date",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ],
+                "initialLayout": "src/widgets/FavouriteWidgets.ios.tsx"
+              },
+              "android": {
+                "initialLayout": "src/widgets/FavouriteWidgets.android.tsx",
+                "minWidth": 220,
+                "minHeight": 118,
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "both"
+              }
+            },
+            {
+              "name": "UnitFavourite",
+              "displayName": "MaapMitra Measurements",
+              "description": "Your favourite offline measurement conversion",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ],
+                "initialLayout": "src/widgets/FavouriteWidgets.ios.tsx"
+              },
+              "android": {
+                "initialLayout": "src/widgets/FavouriteWidgets.android.tsx",
+                "minWidth": 220,
+                "minHeight": 118,
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "both"
+              }
+            },
+            {
+              "name": "FuelFavourite",
+              "displayName": "MaapMitra Fuel",
+              "description": "Your favourite fuel economy conversion",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ],
+                "initialLayout": "src/widgets/FavouriteWidgets.ios.tsx"
+              },
+              "android": {
+                "initialLayout": "src/widgets/FavouriteWidgets.android.tsx",
+                "minWidth": 220,
+                "minHeight": 118,
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "both"
+              }
+            }
+          ]
+        }
+      ]
+    ],
+    "scheme": "maapmitra"
+  }
+}
