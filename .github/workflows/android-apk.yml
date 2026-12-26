@@ -1,10 +1,11 @@
-name: Build Android test APK
+name: Build signed Android release APK
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   android:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -12,13 +13,35 @@ jobs:
     steps:
       - name: Checkout source code
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Check release credentials are configured
+        shell: bash
+        env:
+          MAAPMITRA_KEYSTORE_B64: ${{ secrets.MAAPMITRA_KEYSTORE_B64 }}
+          MAAPMITRA_KEYSTORE_PASSWORD: ${{ secrets.MAAPMITRA_KEYSTORE_PASSWORD }}
+          MAAPMITRA_CERT_SHA256: ${{ secrets.MAAPMITRA_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$MAAPMITRA_KEYSTORE_B64" || -z "$MAAPMITRA_KEYSTORE_PASSWORD" || ! "$MAAPMITRA_CERT_SHA256" =~ ^[[:xdigit:]]{64}$ ]]; then
+            echo "Missing or invalid release signing secrets. Follow the private signing setup before building."
+            exit 1
+          fi
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
           node-version: '24'
           cache: npm
       - name: Verify release source
-        run: node scripts/verify-release.mjs 1.2.3 6
+        run: |
+          node scripts/verify-release.mjs 1.2.3 6
+          node -e '
+            const a=require("./app.json").expo.android;
+            const blocked=["READ_EXTERNAL_STORAGE","WRITE_EXTERNAL_STORAGE","SYSTEM_ALERT_WINDOW","VIBRATE"].map(x=>"android.permission."+x);
+            if(!blocked.every(p=>a.blockedPermissions?.includes(p))) {
+              throw new Error("Upload the public-release app.json permission configuration first.");
+            }
+          '
       - name: Setup Java
         uses: actions/setup-java@v5
         with:
@@ -45,32 +68,67 @@ jobs:
       - name: Build Android APK
         working-directory: android
         run: ./gradlew --no-daemon :app:assembleRelease
-      - name: Verify final APK version
+      - name: Sign and verify public release APK
         shell: bash
+        env:
+          MAAPMITRA_KEYSTORE_B64: ${{ secrets.MAAPMITRA_KEYSTORE_B64 }}
+          MAAPMITRA_KEYSTORE_PASSWORD: ${{ secrets.MAAPMITRA_KEYSTORE_PASSWORD }}
+          MAAPMITRA_CERT_SHA256: ${{ secrets.MAAPMITRA_CERT_SHA256 }}
         run: |
+          set -euo pipefail
+          umask 077
           shopt -s nullglob
           apks=(android/app/build/outputs/apk/release/*.apk)
           if [[ ${#apks[@]} -ne 1 ]]; then
             echo "Expected exactly one release APK, found ${#apks[@]}"
             exit 1
           fi
-          aapt2="$ANDROID_HOME/build-tools/37.0.0/aapt2"
-          "$aapt2" dump badging "${apks[0]}" > apk-badging.txt
-          grep -F "package: name='com.maapmitra.converter'" apk-badging.txt | grep -F "versionCode='6'" | grep -F "versionName='1.2.3'"
+          sdk="$ANDROID_HOME/build-tools/37.0.0"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf -- "$tmp"' EXIT
+          printf '%s' "$MAAPMITRA_KEYSTORE_B64" | base64 --decode > "$tmp/release.p12"
+          "$sdk/zipalign" -P 16 -f 4 "${apks[0]}" "$tmp/aligned.apk"
           mkdir -p release-output
-          filename="MaapMitra-v1.2.3-run${GITHUB_RUN_NUMBER}.apk"
-          cp "${apks[0]}" "release-output/$filename"
+          filename="MaapMitra-v1.2.3.apk"
+          "$sdk/apksigner" sign \
+            --ks "$tmp/release.p12" --ks-type PKCS12 --ks-key-alias maapmitra \
+            --ks-pass env:MAAPMITRA_KEYSTORE_PASSWORD --key-pass env:MAAPMITRA_KEYSTORE_PASSWORD --v4-signing-enabled false \
+            --out "release-output/$filename" "$tmp/aligned.apk"
+          # Validate the installed app's certificate, not just that it has some signature.
+          "$sdk/apksigner" verify --verbose --print-certs "release-output/$filename" > "$tmp/signature.txt"
+          signer_count="$(awk -F ': ' '$1=="Number of signers" {print $2}' "$tmp/signature.txt")"
+          signer_sha="$(awk -F ': ' '/certificate SHA-256 digest:/ {print tolower($NF)}' "$tmp/signature.txt" | sort -u)"
+          if [[ "$signer_count" != 1 || "$signer_sha" != "${MAAPMITRA_CERT_SHA256,,}" ]]; then
+            echo "APK signing certificate mismatch. No release artifact will be uploaded."
+            exit 1
+          fi
+          "$sdk/zipalign" -c -P 16 4 "release-output/$filename"
+          "$sdk/aapt2" dump badging "release-output/$filename" > "$tmp/apk-badging.txt"
+          grep -F "package: name='com.maapmitra.converter'" "$tmp/apk-badging.txt" | grep -F "versionCode='6'" | grep -F "versionName='1.2.3'"
+          if grep -q '^application-debuggable' "$tmp/apk-badging.txt"; then
+            echo "Refusing to publish a debuggable APK."
+            exit 1
+          fi
+          "$sdk/aapt2" dump permissions "release-output/$filename" > "$tmp/permissions.txt"
+          if grep -Eq "name='android\.permission\.(READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|SYSTEM_ALERT_WINDOW|VIBRATE)'" "$tmp/permissions.txt"; then
+            echo "Unexpected permission remains in the APK. Refusing to publish."
+            exit 1
+          fi
           {
+            echo "MaapMitra public Android release"
             echo "Version: 1.2.3"
             echo "Android version code: 6"
+            echo "Package: com.maapmitra.converter"
             echo "Git commit: $GITHUB_SHA"
             echo "Workflow run: $GITHUB_RUN_NUMBER"
-            cd release-output
-            sha256sum "$filename"
+            echo "Signing certificate SHA-256: $signer_sha"
+            echo "APK signature, package, version, alignment, and restricted permissions verified."
           } > release-output/build-info.txt
-      - name: Upload verified APK
+          (cd release-output && sha256sum "$filename" > SHA256SUMS.txt)
+          echo "Signed release APK verified successfully."
+      - name: Upload signed release APK
         uses: actions/upload-artifact@v6
         with:
-          name: MaapMitra-v1.2.3-run${{ github.run_number }}
+          name: MaapMitra-v1.2.3-signed-release-run${{ github.run_number }}
           path: release-output/
           if-no-files-found: error
