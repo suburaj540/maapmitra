@@ -42,6 +42,8 @@ One of the reasons I wanted to make this an app rather than another conversion w
 
 MaapMitra provides separate widgets for currency, measurements and fuel economy. Save a favourite conversion in the app and the corresponding widget will display it. Tapping the widget takes you back to that conversion so you can change the amount or units.
 
+The Appearance settings also let you choose the opacity of widget backgrounds (25%, 50%, 75% or 100%) while keeping their text opaque.
+
 The currency widget shows the last saved rate and date when available, and refreshes when the app obtains new rates. Measurement and fuel widgets work offline. No separate background currency feed is required.
 
 The app does not require an account or an API key. Favourite conversions, appearance preferences and the saved rate snapshot are stored locally on the device.

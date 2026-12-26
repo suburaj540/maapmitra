@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { CATEGORIES } from '../src/conversions.ts';
-import { DEFAULT_FAVORITES, makeWidgetSnapshot, migrateLegacyFavorites } from '../src/widgetModel.ts';
+import { DEFAULT_FAVORITES, makeWidgetSnapshot, migrateLegacyFavorites, widgetBackgroundColor } from '../src/widgetModel.ts';
 
 const [version, code, native] = process.argv.slice(2);
 assert.match(version ?? '', /^\d+\.\d+\.\d+$/);
@@ -30,7 +30,15 @@ const migrated = migrateLegacyFavorites({
 assert.equal(migrated.currency.amount, '100');
 assert.equal(migrated.unit.amount, '100');
 assert.equal(makeWidgetSnapshot('unit', DEFAULT_FAVORITES.unit, null).toText, '39.37 in');
-assert.ok(read('App.tsx').includes('v{appConfig.expo.version}'));
+assert.ok(read('App.tsx').includes('मापमित्र · Everyday conversions'));
+assert.ok(!read('App.tsx').includes('appConfig.expo.version'));
+assert.equal(config.android.softwareKeyboardLayoutMode, 'resize');
+assert.ok(read('App.tsx').includes('KeyboardAvoidingView'));
+assert.ok(read('App.tsx').includes('Search conversions'));
+assert.ok(exists('src/searchModel.ts'));
+assert.ok(exists('tests/regression.test.ts'));
+assert.ok(exists('tests/browser-regression.py'));
+assert.equal(widgetBackgroundColor(50), '#E7F7F080');
 const widgets = config.plugins.find(p => Array.isArray(p) && p[0] === 'expo-widgets')[1].widgets;
 assert.equal(widgets.length, 3);
 for (const widget of widgets) {
@@ -39,7 +47,8 @@ for (const widget of widgets) {
 }
 assert.ok(config.plugins.includes('./widget-previews.js'));
 assert.ok(exists('widget-previews.js'));
-assert.ok(read('src/widgets/FavouriteWidgets.android.tsx').includes("background('#E7F7F0')"));
+assert.ok(read('src/widgets/FavouriteWidgets.android.tsx').includes("background(props.backgroundColor"));
+assert.ok(read('src/widgets/FavouriteWidgets.ios.tsx').includes("containerBackground(props.backgroundColor"));
 for (const key of ['unit', 'currency', 'fuel']) {
   const data = readFileSync(new URL('../assets/widget-previews/' + key + '.png', import.meta.url));
   assert.equal(data.subarray(0,8).toString('hex'), '89504e470d0a1a0a');
@@ -48,6 +57,7 @@ if (native === '--native') {
   const gradle = read('android/app/build.gradle');
   assert.match(gradle, new RegExp('\\bversionCode\\s+' + code + '\\b'));
   assert.ok(gradle.includes('versionName "' + version + '"'));
+  assert.ok(read('android/app/src/main/AndroidManifest.xml').includes('android:windowSoftInputMode="adjustResize"'));
   const root = 'android/app/src/main/res/';
   for (const key of ['unit', 'currency', 'fuel']) {
     const provider = read(root + 'xml/' + key + '_favourite_info.xml');

@@ -5,6 +5,10 @@
     "allowImportingTsExtensions": true
   },
   "exclude": [
-    "tests"
+    "tests",
+    "dist",
+    "android",
+    "ios",
+    "node_modules"
   ]
 }

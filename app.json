@@ -2,14 +2,14 @@
   "expo": {
     "name": "MaapMitra",
     "slug": "maapmitra",
-    "version": "1.2.2",
+    "version": "1.2.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.maapmitra.converter",
-      "buildNumber": "5"
+      "buildNumber": "6"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +19,8 @@
       },
       "predictiveBackGestureEnabled": true,
       "package": "com.maapmitra.converter",
-      "versionCode": 5
+      "versionCode": 6,
+      "softwareKeyboardLayoutMode": "resize"
     },
     "web": {
       "favicon": "./assets/favicon.png"

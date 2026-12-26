@@ -9,7 +9,22 @@ export type WidgetSnapshot = {
   toText:string;
   note:string;
   url:string;
+  backgroundColor:string;
 };
+
+export const WIDGET_OPACITY_KEY='maapmitra.widget-opacity.v1';
+export const WIDGET_OPACITIES=[25,50,75,100] as const;
+export type WidgetOpacity=typeof WIDGET_OPACITIES[number];
+export const DEFAULT_WIDGET_OPACITY:WidgetOpacity=100;
+export function readWidgetOpacity(value:unknown):WidgetOpacity {
+  const number=typeof value==='number'?value:typeof value==='string'&&/^\d+$/.test(value)?Number(value):NaN;
+  return WIDGET_OPACITIES.find(opacity=>opacity===number)??DEFAULT_WIDGET_OPACITY;
+}
+/** CSS #RRGGBBAA accepted by Expo's Android and iOS native color converters. */
+export function widgetBackgroundColor(value:unknown):string {
+  const opacity=readWidgetOpacity(value);
+  return opacity===100?'#E7F7F0':'#E7F7F0'+Math.round(opacity*255/100).toString(16).padStart(2,'0').toUpperCase();
+}
 
 export const LEGACY_FAVORITES_KEY='maapmitra.favourites.v1';
 export const FAVORITES_KEY='maapmitra.favourites.v2';
@@ -62,7 +77,7 @@ export function formatWidgetNumber(value:number, currencyOrFuel=false):string {
   return new Intl.NumberFormat('en-IN',{maximumFractionDigits:2}).format(value);
 }
 
-export function makeWidgetSnapshot(kind:FavoriteKind,favorite:Favorite,rates:Rates|null):WidgetSnapshot {
+export function makeWidgetSnapshot(kind:FavoriteKind,favorite:Favorite,rates:Rates|null,opacity:WidgetOpacity=DEFAULT_WIDGET_OPACITY):WidgetSnapshot {
   const safe=isValidFavorite(favorite,kind)?favorite:DEFAULT_FAVORITES[kind];
   const category=CATEGORIES.find(c=>c.id===safe.categoryId)!;
   const from=category.units.find(u=>u.id===safe.from)!;
@@ -80,6 +95,7 @@ export function makeWidgetSnapshot(kind:FavoriteKind,favorite:Favorite,rates:Rat
     fromText:formatNumber(amount)+' '+sourceUnit,
     toText:resultOk?formatWidgetNumber(result,currency||fuel)+' '+targetUnit:'— '+targetUnit,
     note:currency?(resultOk&&date?'Saved · '+date:'Open app for rates'):'Offline conversion',
-    url:'maapmitra://widget/'+kind
+    url:'maapmitra://widget/'+kind,
+    backgroundColor:widgetBackgroundColor(opacity)
   };
 }
