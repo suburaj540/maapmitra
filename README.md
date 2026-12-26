@@ -2,6 +2,15 @@
 
 Everyday conversions, made simpler.
 
+## Download
+
+[Download MaapMitra for Android](https://github.com/suburaj540/maapmitra/releases/latest)
+
+MaapMitra is currently available for Android.
+iOS availability is planned for a future release.
+
+[Privacy notice](PRIVACY.md)
+
 ## Why I built MaapMitra
 
 I wanted a simpler way to handle the small conversions we come across every day. Whether it's checking how much something costs in another currency, converting someone's height from centimetres to feet, understanding a property's area or comparing a vehicle's mileage, we often end up opening a browser for something that should take just a few seconds.
