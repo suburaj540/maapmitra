@@ -21,6 +21,14 @@ assert.equal(lock.version, version);
 assert.equal(lock.packages[''].version, version);
 assert.equal(CATEGORIES.find(c => c.id === 'currency').example, '100');
 assert.equal(CATEGORIES.find(c => c.id === 'length').example, '100');
+assert.deepEqual(CATEGORIES.map(c => c.id), ['currency','length','land','mass','temp','area','volume','speed','time','number','data','fuel']);
+const land = CATEGORIES.find(c => c.id === 'land');
+assert.equal(land.units.length, 60, 'Land catalogue missing or stale');
+assert.equal(land.defaultUnit, 'acre');
+assert.equal(land.units[1].id, 'guntha');
+assert.ok(exists('tests/land.test.ts'));
+assert.ok(exists('LAND_UNITS.md'));
+assert.ok(read('App.tsx').includes('Land units vary by region'));
 assert.deepEqual(DEFAULT_FAVORITES.currency, { categoryId: 'currency', from: 'INR', to: 'USD', amount: '100' });
 assert.deepEqual(DEFAULT_FAVORITES.unit, { categoryId: 'length', from: 'cm', to: 'in', amount: '100' });
 const migrated = migrateLegacyFavorites({
