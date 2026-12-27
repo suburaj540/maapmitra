@@ -1,4 +1,4 @@
-import { CATEGORIES, convertCurrency, convertFuel, convertUnit, formatNumber, parseAmount, rateDate, type Rates } from './conversions.ts';
+import { CATEGORIES, convertCurrency, convertFuel, convertLand, convertUnit, formatNumber, parseAmount, rateDate, type Rates } from './conversions.ts';
 
 export type FavoriteKind = 'currency'|'unit'|'fuel';
 export type Favorite = { categoryId:string; from:string; to:string; amount:string };
@@ -43,7 +43,7 @@ export function isValidFavorite(value:unknown,kind:FavoriteKind):value is Favori
   if(typeof f.categoryId!=='string'||typeof f.from!=='string'||typeof f.to!=='string'||typeof f.amount!=='string')return false;
   const category=CATEGORIES.find(c=>c.id===f.categoryId);
   const amount=parseAmount(f.amount);
-  return !!category&&favoriteKindForCategory(category.id)===kind&&f.from!==f.to&&category.units.some(u=>u.id===f.from)&&category.units.some(u=>u.id===f.to)&&amount!==null&&(kind!=='fuel'||amount>0);
+  return !!category&&favoriteKindForCategory(category.id)===kind&&f.from!==f.to&&category.units.some(u=>u.id===f.from)&&category.units.some(u=>u.id===f.to)&&amount!==null&&(kind!=='fuel'||amount>0)&&(category.id!=='land'||amount>=0);
 }
 export function readFavorites(value:unknown):Favorites {
   const stored=value&&typeof value==='object'?value as Partial<Favorites>:{};
@@ -85,7 +85,7 @@ export function makeWidgetSnapshot(kind:FavoriteKind,favorite:Favorite,rates:Rat
   const amount=parseAmount(safe.amount)!;
   const currency=kind==='currency';
   const fuel=kind==='fuel';
-  const result=currency?convertCurrency(amount,from.id,to.id,rates):fuel?convertFuel(amount,from,to):convertUnit(amount,from,to);
+  const result=currency?convertCurrency(amount,from.id,to.id,rates):fuel?convertFuel(amount,from,to):category.id==='land'?convertLand(amount,from,to):convertUnit(amount,from,to);
   const resultOk=result!==null&&Number.isFinite(result);
   const date=currency?rateDate(from.id,to.id,rates):null;
   const sourceUnit=currency?from.id:from.symbol||from.label;
@@ -94,7 +94,7 @@ export function makeWidgetSnapshot(kind:FavoriteKind,favorite:Favorite,rates:Rat
     title:currency?'Currency':fuel?'Fuel economy':category.label,
     fromText:formatNumber(amount)+' '+sourceUnit,
     toText:resultOk?formatWidgetNumber(result,currency||fuel)+' '+targetUnit:'— '+targetUnit,
-    note:currency?(resultOk&&date?'Saved · '+date:'Open app for rates'):'Offline conversion',
+    note:category.id==='land'?'Land · verify local units':currency?(resultOk&&date?'Saved · '+date:'Open app for rates'):'Offline conversion',
     url:'maapmitra://widget/'+kind,
     backgroundColor:widgetBackgroundColor(opacity)
   };

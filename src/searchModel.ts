@@ -11,7 +11,7 @@ export function findUnits(units: Unit[], query: string, from: string, mode: Unit
   const tokens = normalize(query).split(/\s+/).filter(Boolean);
   return units.filter(unit => {
     if (mode !== 'from' && unit.id === from) return false;
-    const searchable = normalize([unit.label, unit.id, unit.symbol].join(' '));
+    const searchable = normalize([unit.label, unit.id, unit.symbol, unit.detail ?? '', ...(unit.aliases ?? [])].join(' '));
     return tokens.every(token => searchable.includes(token));
   });
 }
