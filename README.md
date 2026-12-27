@@ -23,6 +23,7 @@ That's the idea behind MaapMitra. The name comes from *maap* (measurement) and *
 | --- | --- |
 | Currency | INR, USD, GBP, EUR, AUD, AED, TRY and many more |
 | Length | Centimetres, metres, inches, feet, kilometres and miles |
+| Land | Bigha, Katha, Guntha, Acre, Cent, Dismil, Kanal, Marla and other regional Indian land units |
 | Fuel economy | km/L, US MPG, UK MPG and L/100 km |
 | Weight | Kilograms, grams, pounds, ounces, tonnes and quintals |
 | Temperature | Celsius, Fahrenheit and Kelvin |
@@ -32,6 +33,10 @@ That's the idea behind MaapMitra. The name comes from *maap* (measurement) and *
 | Numbers | Lakhs, crores, millions and billions |
 | Time | Seconds, minutes, hours, days and weeks |
 | Data | KB, MB, GB, TB and binary storage units |
+
+MaapMitra also supports traditional Indian land measurements, with region-specific conversion factors because units such as Bigha and Katha vary across India. All land conversions work offline.
+
+[View supported land units and regional conventions](LAND_UNITS.md).
 
 Enter an amount, select the units you need and see the result immediately. Other relevant conversions appear alongside the selected result. You can swap the units, search for a currency or unit, and copy the result without typing it again.
 
