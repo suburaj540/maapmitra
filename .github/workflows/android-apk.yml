@@ -34,7 +34,7 @@ jobs:
           cache: npm
       - name: Verify release source
         run: |
-          node scripts/verify-release.mjs 1.2.3 6
+          node scripts/verify-release.mjs 1.3.0 7
           node -e '
             const a=require("./app.json").expo.android;
             const blocked=["READ_EXTERNAL_STORAGE","WRITE_EXTERNAL_STORAGE","SYSTEM_ALERT_WINDOW","VIBRATE"].map(x=>"android.permission."+x);
@@ -64,7 +64,7 @@ jobs:
       - name: Generate Android project
         run: npx expo prebuild --platform android --clean --no-install
       - name: Verify generated Android resources
-        run: node scripts/verify-release.mjs 1.2.3 6 --native
+        run: node scripts/verify-release.mjs 1.3.0 7 --native
       - name: Build Android APK
         working-directory: android
         run: ./gradlew --no-daemon :app:assembleRelease
@@ -89,7 +89,7 @@ jobs:
           printf '%s' "$MAAPMITRA_KEYSTORE_B64" | base64 --decode > "$tmp/release.p12"
           "$sdk/zipalign" -P 16 -f 4 "${apks[0]}" "$tmp/aligned.apk"
           mkdir -p release-output
-          filename="MaapMitra-v1.2.3.apk"
+          filename="MaapMitra-v1.3.0.apk"
           "$sdk/apksigner" sign \
             --ks "$tmp/release.p12" --ks-type PKCS12 --ks-key-alias maapmitra \
             --ks-pass env:MAAPMITRA_KEYSTORE_PASSWORD --key-pass env:MAAPMITRA_KEYSTORE_PASSWORD --v4-signing-enabled false \
@@ -104,7 +104,7 @@ jobs:
           fi
           "$sdk/zipalign" -c -P 16 4 "release-output/$filename"
           "$sdk/aapt2" dump badging "release-output/$filename" > "$tmp/apk-badging.txt"
-          grep -F "package: name='com.maapmitra.converter'" "$tmp/apk-badging.txt" | grep -F "versionCode='6'" | grep -F "versionName='1.2.3'"
+          grep -F "package: name='com.maapmitra.converter'" "$tmp/apk-badging.txt" | grep -F "versionCode='7'" | grep -F "versionName='1.3.0'"
           if grep -q '^application-debuggable' "$tmp/apk-badging.txt"; then
             echo "Refusing to publish a debuggable APK."
             exit 1
@@ -116,8 +116,8 @@ jobs:
           fi
           {
             echo "MaapMitra public Android release"
-            echo "Version: 1.2.3"
-            echo "Android version code: 6"
+            echo "Version: 1.3.0"
+            echo "Android version code: 7"
             echo "Package: com.maapmitra.converter"
             echo "Git commit: $GITHUB_SHA"
             echo "Workflow run: $GITHUB_RUN_NUMBER"
@@ -129,6 +129,6 @@ jobs:
       - name: Upload signed release APK
         uses: actions/upload-artifact@v6
         with:
-          name: MaapMitra-v1.2.3-signed-release-run${{ github.run_number }}
+          name: MaapMitra-v1.3.0-signed-release-run${{ github.run_number }}
           path: release-output/
           if-no-files-found: error
