@@ -28,7 +28,7 @@ test('measurement and fuel widgets produce offline result and correct tap URLs',
 
 test('only currency and length initial amounts change; custom favourites remain saved',()=>{
  const examples=Object.fromEntries(CATEGORIES.map(category=>[category.id,category.example]));
- assert.deepEqual(examples,{currency:'100',length:'100',fuel:'15',mass:'1',temp:'25',area:'1000',volume:'1',speed:'60',number:'1',time:'1',data:'1'});
+ assert.deepEqual(examples,{currency:'100',length:'100',land:'1',fuel:'15',mass:'1',temp:'25',area:'1000',volume:'1',speed:'60',number:'1',time:'1',data:'1'});
  assert.equal(DEFAULT_FAVORITES.currency.amount,examples.currency);
  assert.equal(DEFAULT_FAVORITES.unit.amount,examples.length);
  assert.equal(readFavorites({unit:{...DEFAULT_FAVORITES.unit,amount:'140'}}).unit.amount,'140');

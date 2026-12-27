@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CATEGORIES, convertUnit, convertFuel, convertCurrency, formatNumber, parseAmount, type Rates } from '../src/conversions.ts';
+import { CATEGORIES, convertUnit, convertFuel, convertLand, convertCurrency, formatNumber, parseAmount, type Rates } from '../src/conversions.ts';
 import { findUnits, chooseUnitPair } from '../src/searchModel.ts';
 import { DEFAULT_FAVORITES, makeWidgetSnapshot, readWidgetOpacity, WIDGET_OPACITIES, widgetBackgroundColor, type FavoriteKind } from '../src/widgetModel.ts';
 
@@ -34,19 +34,19 @@ test('source selection swaps conflicting pair; target selection never duplicates
   assert.deepEqual(chooseUnitPair('INR','USD','EUR','results'),{from:'INR',to:'EUR'});
   assert.deepEqual(chooseUnitPair('INR','USD','INR','results'),{from:'INR',to:'USD'});
 });
-test('all 10 offline categories round trip every ordered pair',()=>{
+test('all 11 offline categories round trip every ordered pair',()=>{
   let count=0;
   for(const category of CATEGORIES.filter(c=>c.id!=='currency')) {
     for(const from of category.units) for(const to of category.units) {
       const original=category.id==='temp'?38:12.5;
-      const forward=category.id==='fuel'?convertFuel(original,from,to):convertUnit(original,from,to);
+      const forward=category.id==='fuel'?convertFuel(original,from,to):category.id==='land'?convertLand(original,from,to):convertUnit(original,from,to);
       assert.ok(forward!==null&&Number.isFinite(forward),[category.id,from.id,to.id].join('/'));
-      const backward=category.id==='fuel'?convertFuel(forward, to, from):convertUnit(forward,to,from);
+      const backward=category.id==='fuel'?convertFuel(forward, to, from):category.id==='land'?convertLand(forward,to,from):convertUnit(forward,to,from);
       assert.ok(backward!==null&&Math.abs(backward-original)<1e-8,[category.id,from.id,to.id].join('/'));
       count++;
     }
   }
-  assert.ok(count>400);
+  assert.equal(count,4048);
 });
 test('all currency pairs round trip with synthetic complete reference rates',()=>{
   const rates:Rates={base:'INR',fetchedAt:1,rates:Object.fromEntries(currencies.slice(1).map((u,i)=>[u.id,{rate:(i+1)/100,date:'2026-12-25'}]))};
